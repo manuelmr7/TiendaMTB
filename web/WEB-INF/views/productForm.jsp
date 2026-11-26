@@ -8,7 +8,7 @@
             <div class="card-body p-4">
                 <h1 class="h3 fw-bold mb-4">${empty product.id ? 'Nuevo producto' : 'Editar producto'}</h1>
 
-                <form action="${ctx}/admin/products/save?_csrf=${sessionScope.csrfToken}" method="POST" enctype="multipart/form-data">
+                <form action="${ctx}/admin/products/save" method="POST" enctype="multipart/form-data">
                     <input type="hidden" name="id" value="${product.id}">
 
                     <div class="mb-3">

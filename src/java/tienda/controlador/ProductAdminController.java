@@ -65,7 +65,10 @@ public class ProductAdminController extends HttpServlet {
 
         } else if ("/edit".equals(action)) {
             Long id = parseId(request.getParameter("id"));
-            Product p = (id == null) ? null : em.find(Product.class, id);
+            Product p = null;
+            if (id != null) {
+                p = em.find(Product.class, id);
+            }
             if (p == null) {
                 flash(request, "Producto no encontrado.", "danger");
                 response.sendRedirect(adminUrl(request));
@@ -220,7 +223,11 @@ public class ProductAdminController extends HttpServlet {
             oldImage = p.getImageFile();
 
             p.setName(name.trim());
-            p.setDescripcion(descripcion == null ? "" : descripcion.trim());
+            if (descripcion == null) {
+                p.setDescripcion("");
+            } else {
+                p.setDescripcion(descripcion.trim());
+            }
             p.setPrice(price);
             p.setStock(stock);
             p.setCategory(cat);
@@ -237,7 +244,11 @@ public class ProductAdminController extends HttpServlet {
                 deleteUploadedImage(oldImage);
             }
 
-            flash(request, id == null ? "Producto creado correctamente." : "Producto actualizado correctamente.", "success");
+            if (id == null) {
+                flash(request, "Producto creado correctamente.", "success");
+            } else {
+                flash(request, "Producto actualizado correctamente.", "success");
+            }
             response.sendRedirect(adminUrl(request));
 
         } catch (Exception e) {
@@ -251,7 +262,9 @@ public class ProductAdminController extends HttpServlet {
             form.setPrice(price);
             form.setStock(stock);
             form.setCategory(category);
-            form.setImageFile(current == null ? null : current.getImageFile());
+            if (current != null) {
+                form.setImageFile(current.getImageFile());
+            }
             request.setAttribute("priceText", priceStr);
             request.setAttribute("stockText", stockStr);
             showForm(request, response, form, "No se ha podido guardar el producto.");
@@ -268,7 +281,10 @@ public class ProductAdminController extends HttpServlet {
 
         try {
             utx.begin();
-            Product p = (id == null) ? null : em.find(Product.class, id);
+            Product p = null;
+            if (id != null) {
+                p = em.find(Product.class, id);
+            }
             if (p != null) {
                 imageFile = p.getImageFile();
                 em.remove(p);
@@ -321,10 +337,18 @@ public class ProductAdminController extends HttpServlet {
         request.setAttribute("categories", categories);
         request.setAttribute("product", p);
         if (request.getAttribute("priceText") == null) {
-            request.setAttribute("priceText", p.getId() == null ? "" : String.valueOf(p.getPrice()));
+            if (p.getId() == null) {
+                request.setAttribute("priceText", "");
+            } else {
+                request.setAttribute("priceText", String.valueOf(p.getPrice()));
+            }
         }
         if (request.getAttribute("stockText") == null) {
-            request.setAttribute("stockText", p.getId() == null ? "" : String.valueOf(p.getStock()));
+            if (p.getId() == null) {
+                request.setAttribute("stockText", "");
+            } else {
+                request.setAttribute("stockText", String.valueOf(p.getStock()));
+            }
         }
         if (msg != null) {
             request.setAttribute("msg", msg);
@@ -354,7 +378,10 @@ public class ProductAdminController extends HttpServlet {
 
     private Long parseId(String s) {
         try {
-            return (s == null || s.isBlank()) ? null : Long.valueOf(s.trim());
+            if (s == null || s.isBlank()) {
+                return null;
+            }
+            return Long.valueOf(s.trim());
         } catch (NumberFormatException e) {
             return null;
         }

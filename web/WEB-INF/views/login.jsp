@@ -8,7 +8,7 @@
                 <p class="text-muted mb-4">Accede a tu cuenta de TiendaMTB.</p>
 
                 <form action="${pageContext.request.contextPath}/auth/login" method="POST">
-                    <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+                    
                     <div class="mb-3">
                         <label for="email" class="form-label">Correo electrónico</label>
                         <input id="email" type="email" name="email" class="form-control" autocomplete="username" required>
