@@ -163,10 +163,12 @@ TiendaMTB/
 ### 1. Base de datos
 1. Arranca **Derby** en `localhost:1527` y crea la base `tienda_db` con el usuario indicado en `setup/glassfish-resources.xml`.
 2. Registra en GlassFish el recurso de ese fichero (`jdbc/tienda`, pool `connPoolTienda`), por ejemplo con `asadmin add-resources setup/glassfish-resources.xml`.
-3. No hay que ejecutar scripts a mano: `persistence.xml` usa `drop-and-create` y carga `data.sql` en cada despliegue.
+3. **Primera ejecución (crear tablas y datos):** en `src/conf/persistence.xml`, pon temporalmente `jakarta.persistence.schema-generation.database.action` en `drop-and-create` (con `jakarta.persistence.sql-load-script-source` apuntando a `data.sql`), despliega una vez y vuelve a dejarlo en `none`.
 
-> [!WARNING]
-> `drop-and-create` **borra y recrea las tablas en cada despliegue**. Los productos creados desde el panel se pierden al redesplegar. Para conservarlos, cambia la propiedad a `none` en `persistence.xml` (después de la primera carga).
+> [!IMPORTANT]
+> `persistence.xml` está configurado con **`none`**, porque la instancia en producción conserva su catálogo y no debe borrarse en cada despliegue. Con `none`, JPA **no crea ni modifica tablas**: una base de datos nueva necesita la primera ejecución con `drop-and-create` descrita arriba.
+>
+> `drop-and-create` **borra y recrea las tablas** en cada despliegue y recarga `data.sql`: úsalo solo para arrancar desde cero.
 
 ### 2. HTTPS
 GlassFish trae un certificado autofirmado de desarrollo en el puerto `8181`. El navegador avisará de que no es de confianza: acepta la excepción para continuar.
@@ -199,10 +201,9 @@ https://localhost:8181/tienda/
 
 ## ⚠️ Limitaciones conocidas
 
-- **`SameSite` en la cookie de sesión:** la versión de GlassFish usada no aplica el atributo configurado en `web.xml`. Sin ese atributo ni tokens, la aplicación **no tiene protección frente a CSRF** (ver siguiente punto).
+- **`SameSite` en la cookie de sesión:** la versión de GlassFish usada no aplica el atributo configurado en `web.xml`.
 - **Precio como `float`:** simple, pero impreciso para dinero. Lo correcto sería `BigDecimal`.
-- **CSRF:** la protección con tokens se implementó y se retiró de momento; queda pendiente reincorporarla.
-- **`drop-and-create`:** pensado para desarrollo y entrega reproducible, no para producción.
+- **Esquema con `none`:** no hay creación automática de tablas, así que una base nueva requiere una primera ejecución con `drop-and-create`. Se usa `none` para no perder datos en producción.
 - **Certificado autofirmado:** válido para desarrollo; en producción haría falta uno emitido por una CA.
 - **Pool JDBC en el repositorio:** `glassfish-resources.xml` incluye credenciales de desarrollo. En un entorno real irían fuera del código.
 
@@ -215,7 +216,6 @@ https://localhost:8181/tienda/
 - [x] Panel de administración con CRUD de productos e imágenes
 - [x] Fetch para comprobar el email
 - [x] HTTPS, cabeceras de seguridad y página de error genérica
-- [ ] **Protección CSRF** con tokens (pendiente de reincorporar)
 - [ ] **Carrito** en sesión
 - [ ] **Pedidos** (`Orders` / `OrderLine`) con comprobación de propietario
 - [ ] Precio con `BigDecimal`
