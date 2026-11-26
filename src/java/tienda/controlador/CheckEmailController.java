@@ -45,10 +45,10 @@ public class CheckEmailController extends HttpServlet {
             }
         }
 
-        response.setContentType("text/plain;charset=UTF-8");
-        response.setHeader("Cache-Control", "no-store");
+        response.setContentType("text/plain;charset=UTF-8"); //Indica que devuelvo texto plano y en UTF-8 (tíldes y ´)
+        response.setHeader("Cache-Control", "no-store"); //para que el navegador no guarde la respuesta, un email puede quedar libre u ocupado en cualquier momento
         try (PrintWriter out = response.getWriter()) {
-            out.print(respuesta);
+            out.print(respuesta); //Escribe el cuerpo
         }
     }
 }

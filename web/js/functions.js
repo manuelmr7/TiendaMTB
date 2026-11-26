@@ -98,16 +98,16 @@ async function emailDuplicadoFetch() {
     }
 
     try {
-        // URLSearchParams codifica el valor (por ejemplo, "+" o "&")
+        // URLSearchParams crea el cuerpo con la codificación del formulario y el servlet lee con request.getParameter("email")
         let datos = new URLSearchParams({email: email.value});
-        let response = await fetch(email.dataset.url, {
-            method: "POST",
-            body: datos
+        let response = await fetch(email.dataset.url, {//lee el atributo data-url del input, que la JSP rellenó con ${pageContext.resquest.contextPath}/checkemail. Así llega al js (/tienda/checkemail)
+            method: "POST", //Aseguramos que los datos vayan en el cuerpo y no en la URL
+            body: datos //Contenido de la petición (los emails)
         });
 
         if (response.ok) {   // si el estado HTTP es 200-299
-            let respuesta = await response.text();
-            let span = document.createElement("span");
+            let respuesta = await response.text(); //lee el cuerpo como texto y es asíncrono, por eso lleva await
+            let span = document.createElement("span"); 
             if (respuesta.includes("Ok")) {
                 span.setAttribute("class", "text-success");
                 span.textContent = "Email disponible";

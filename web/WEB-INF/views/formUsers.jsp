@@ -19,7 +19,7 @@
                     <div class="mb-3">
                         <label for="email" class="form-label">Email</label>
                         <input type="text" class="form-control" id="emailRegister" name="email"
-       data-url="${pageContext.request.contextPath}/checkemail" />
+                               data-url="${pageContext.request.contextPath}/checkemail" />  -<!-- data-url guarda la url del servlet. El JS lo lee con email.dataset.url -->
                         <span id="emailError" class="text-danger"></span>
                         <div id="emailInUse"></div>
                     </div>
