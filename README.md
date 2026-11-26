@@ -1,173 +1,225 @@
 <div align="center">
 
-# TiendaMTB
+# 🚵 TiendaMTB
 
-**Plataforma e-commerce de componentes y equipamiento de ciclismo de montaña**, construida sobre **Java 21** y **Jakarta EE** con arquitectura MVC, control de acceso por roles y diseño responsivo.
+**Tienda online de componentes y equipamiento de ciclismo de montaña**, construida con **Java 21 y Jakarta EE** siguiendo el patrón **MVC (modelo 2)**, con control de acceso por roles, panel de administración y seguridad web aplicada.
 
 <p>
-  <a href="#pilares-del-producto">Pilares</a> •
-  <a href="#arquitectura-y-flujo">Arquitectura</a> •
-  <a href="#modelo-de-datos">Modelo de Datos</a> •
-  <a href="#endpoints">Endpoints</a> •
-  <a href="#puesta-en-marcha">Puesta en Marcha</a> •
-  <a href="#roadmap">Roadmap</a>
+  <a href="#-funcionalidades">Funcionalidades</a> •
+  <a href="#-arquitectura">Arquitectura</a> •
+  <a href="#-seguridad">Seguridad</a> •
+  <a href="#-modelo-de-datos">Modelo de datos</a> •
+  <a href="#-rutas">Rutas</a> •
+  <a href="#-puesta-en-marcha">Puesta en marcha</a> •
+  <a href="#-limitaciones-conocidas">Limitaciones</a> •
+  <a href="#-roadmap">Roadmap</a>
 </p>
 
 ![Java 21](https://img.shields.io/badge/Java-21-0F172A?style=for-the-badge&logo=openjdk&logoColor=38BDF8)
 ![Jakarta EE](https://img.shields.io/badge/Jakarta_EE-Servlets_%26_JSP-0F172A?style=for-the-badge&logo=eclipseide&logoColor=F97316)
-![JPA](https://img.shields.io/badge/ORM-Jakarta_Persistence-0F172A?style=for-the-badge)
-![GlassFish 8](https://img.shields.io/badge/GlassFish-v8-0F172A?style=for-the-badge)
-![Bootstrap 5](https://img.shields.io/badge/Bootstrap-5-0F172A?style=for-the-badge&logo=bootstrap&logoColor=A855F7)
+![JPA](https://img.shields.io/badge/JPA-EclipseLink-0F172A?style=for-the-badge)
+![GlassFish 8](https://img.shields.io/badge/GlassFish-8-0F172A?style=for-the-badge)
+![Derby](https://img.shields.io/badge/Apache_Derby-BD-0F172A?style=for-the-badge)
+![Bootstrap 5](https://img.shields.io/badge/Bootstrap-5.3-0F172A?style=for-the-badge&logo=bootstrap&logoColor=A855F7)
+![HTTPS](https://img.shields.io/badge/HTTPS-obligatorio-0F172A?style=for-the-badge&logo=letsencrypt&logoColor=10B981)
 
 </div>
 
 ---
 
-## Pilares del Producto
+## ✨ Funcionalidades
 
-| Experiencia de Usuario (UX) | Seguridad y Gobierno | Ingeniería y Mantenibilidad |
+| 🛍️ Cliente | 🔐 Cuentas | 🛠️ Administración |
 | :--- | :--- | :--- |
-| Interfaz limpia y adaptable con **Bootstrap 5** y plantilla maestra (`template.jsp`) que garantiza consistencia visual en catálogo, fichas y formularios. | Control de acceso basado en roles (**RBAC**) con separación estricta entre navegación pública, área de cliente y panel administrativo, más cifrado en `PasswordUtils`. | Desacoplamiento total entre enrutamiento (**Servlets**), dominio (**JPA**) y vistas (**JSP**), con manejo controlado de errores (`error.jsp`). |
+| Catálogo en tarjetas con imagen, precio y categoría. | Registro con validación en navegador **y** en servidor. | Panel `/admin` con pestañas de **Usuarios** y **Productos**. |
+| Ficha de detalle de cada producto. | Comprobación **en vivo** de email duplicado con **Fetch**. | **CRUD completo** de productos con subida de imagen. |
+| Interfaz responsive con Bootstrap 5. | Login/logout con sesión renovada y contraseñas cifradas. | Acceso restringido al rol `ADMIN`, comprobado en el servidor. |
 
 ---
 
-## Arquitectura y Flujo
+## 🧱 Arquitectura
 
-El sistema organiza cada petición HTTP siguiendo un flujo unidireccional claro, facilitando la trazabilidad y el mantenimiento colaborativo del código:
+Cada petición sigue el modelo 2 de MVC: el **servlet** (controlador) trabaja con el modelo JPA, deja los datos en la petición y reenvía a una **plantilla única** que incluye la vista indicada. Las vistas viven en `WEB-INF`, así que no se pueden abrir directamente desde el navegador.
 
 ```mermaid
 flowchart LR
-    A[Cliente Web<br/>Bootstrap 5 + JSP] -->|HTTP GET / POST| B[Capa Controlador<br/>Java 21 Servlets]
-    B -->|Validación y RBAC| C[Utilidades y Seguridad<br/>PasswordUtils / UserUtils]
-    B -->|Consultas y Transacciones| D[Capa de Dominio<br/>Entidades JPA]
-    D <-->|JDBC Pool| E[(Base de Datos<br/>Relacional)]
-    B -->|Renderizado Dinámico| A
-
-    style A fill:#0F172A,stroke:#38BDF8,color:#F8FAFC
-    style B fill:#0F172A,stroke:#F97316,color:#F8FAFC
-    style C fill:#0F172A,stroke:#10B981,color:#F8FAFC
-    style D fill:#0F172A,stroke:#A855F7,color:#F8FAFC
-    style E fill:#1E293B,stroke:#94A3B8,color:#F8FAFC
+    N[Navegador<br/>Bootstrap + JS] -->|HTTPS| F[Filtro<br/>Cabeceras de seguridad]
+    F --> C[Controladores<br/>Servlets]
+    C -->|autenticación · roles| U[Utilidades<br/>UserUtils · PasswordUtils]
+    C -->|JPA · transacciones| M[(Modelo JPA<br/>Apache Derby)]
+    C -->|forward · request.view| T[template.jsp]
+    T -->|jsp:include| V[Vista JSP]
+    V --> N
 ```
+
+**Convenciones del proyecto**
+- El controlador fija el atributo `view` y hace `forward` a `template.jsp`, que incluye `${view}.jsp`.
+- Tras un `POST` se hace **redirect** (Post-Redirect-Get). Los avisos (`msg`/`style`) viajan en la sesión y la plantilla los muestra una sola vez.
+- Todo texto del usuario se escribe con `<c:out>` (o `textContent` en JavaScript) para evitar XSS.
 
 ---
 
-## Modelo de Datos
+## 🛡️ Seguridad
+
+| Medida | Cómo se aplica |
+| :--- | :--- |
+| **HTTPS obligatorio** | Certificado autofirmado en el puerto `8181`. `web.xml` declara `CONFIDENTIAL` y GlassFish redirige desde HTTP. |
+| **Contraseñas** | PBKDF2WithHmacSHA256, 100 000 iteraciones, *salt* aleatorio de 16 bytes y comparación en tiempo constante (`PasswordUtils`). Política: mínimo 8 caracteres con letras y números, validada en cliente y servidor. |
+| **Sesión** | Cookie `HttpOnly` + `Secure`, seguimiento solo por cookie, caducidad de 15 minutos y `changeSessionId()` al iniciar sesión (anti *session fixation*). |
+| **Autenticación y autorización** | `UserUtils` relee al usuario de la BD en cada petición y exige el rol. El enlace «Admin» oculto es solo cosmética: el control real está en los controladores (403). |
+| **Cabeceras** | `SecurityHeadersFilter` añade `X-Content-Type-Options: nosniff`, `Content-Security-Policy` (`script-src 'self'; frame-ancestors 'none'`) y `Strict-Transport-Security` (solo en peticiones seguras). |
+| **Subida de imágenes** | Límite de 2 MB, tipo comprobado por *magic bytes* (JPG, PNG, WEBP), nombre aleatorio (UUID) y limpieza de huérfanas si falla la transacción. |
+| **Errores** | Página propia (`/error`) con mensaje genérico; el detalle solo va al log. Los 404, 500 y excepciones no controladas pasan por ella. |
+| **Entradas** | El mismo mensaje para email o clave incorrectos, `id` numérico validado (sin `NumberFormatException`) y consultas JPA parametrizadas (sin inyección SQL). |
+| **Borrados** | Siempre por `POST`, solo para `ADMIN` y con confirmación en el navegador. |
+
+---
+
+## 🗃️ Modelo de datos
 
 ```mermaid
 erDiagram
-    ROLE ||--o{ USERS : "asigna permisos"
-    CATEGORY ||--o{ PRODUCT : "clasifica"
+    CATEGORY ||--o{ PRODUCT : clasifica
     USERS {
-        int id PK
-        string username
-        string email
-        string password
-    }
-    ROLE {
-        int id PK
+        long id PK
         string name
+        string email UK
+        string password "salt:hash (PBKDF2)"
+        enum user_role "USER | ADMIN"
     }
     CATEGORY {
-        int id PK
-        string name
+        long id PK
+        string name UK
     }
     PRODUCT {
-        int id PK
+        long id PK
         string name
-        string description
-        double price
+        string descripcion
+        float price
         int stock
-        string image
+        string imageFile
+        long category_id FK
     }
 ```
 
----
-
-## Endpoints
-
-| Ruta | Controlador | Responsabilidad | Acceso |
-| :--- | :--- | :--- | :--- |
-| **`/home`** | `HomeController` | Vista principal y escaparate de productos destacados | `Público` |
-| **`/products`** | `ProductsController` | Exploración del catálogo por categorías y detalle técnico | `Público` |
-| **`/auth`** | `AuthController` | Inicio de sesión, validación de credenciales y cierre seguro | `Público` |
-| **`/users`** | `UserController` | Registro de nuevos clientes y gestión de perfil | `Cliente` |
-| **`/admin`** | `AdminController` | Gestión integral del catálogo (CRUD) y promoción de roles | `Admin` |
+El rol es un `enum` (`@Enumerated(EnumType.STRING)`) guardado en `USERS`, no una tabla aparte. El script `data.sql` carga al arrancar 2 usuarios, 13 categorías y el catálogo inicial.
 
 ---
 
-## Estructura del Repositorio
+## 🧭 Rutas
+
+| Ruta | Método | Controlador | Qué hace | Acceso |
+| :--- | :---: | :--- | :--- | :--- |
+| `/home` | GET | `HomeController` | Página principal | Público |
+| `/products` | GET | `ProductsController` | Catálogo | Público |
+| `/product?id=` | GET | `ProductsController` | Ficha de producto | Público |
+| `/user/new` · `/user/save` | GET · POST | `UserController` | Registro | Público |
+| `/checkemail` | POST | `CheckEmailController` | Email libre u ocupado (Fetch) | Público |
+| `/auth/login` | GET · POST | `AuthController` | Inicio de sesión | Público |
+| `/auth/logout` | GET | `AuthController` | Cierre de sesión | Público |
+| `/admin` | GET | `AdminController` | Panel: usuarios y productos | `ADMIN` |
+| `/admin/products/new` · `edit` · `save` · `delete` | GET · POST | `ProductAdminController` | CRUD de productos | `ADMIN` |
+| `/error` | — | `ErrorController` | Página de error genérica | Interno |
+
+---
+
+## 📂 Estructura
 
 <details>
-<summary><strong>Desplegar árbol completo de directorios</strong></summary>
+<summary><strong>Ver árbol de directorios</strong></summary>
 
 ```text
 TiendaMTB/
-├── setup/
-│   └── glassfish-resources.xml   # Pool de conexiones y recursos JDBC para GlassFish 8
+├── setup/glassfish-resources.xml     # Pool JDBC y recurso jdbc/tienda
 ├── src/
-│   ├── conf/
-│   │   └── persistence.xml       # Unidad de persistencia Jakarta Persistence (JPA)
+│   ├── conf/persistence.xml          # Unidad de persistencia TiendaPU (JPA)
 │   └── java/
-│       ├── data.sql              # Seed inicial de roles, usuarios y catálogo MTB
+│       ├── data.sql                  # Datos iniciales
 │       └── tienda/
-│           ├── controlador/      # Servlets (enrutamiento y control de flujo MVC)
-│           │   ├── AdminController.java
-│           │   ├── AuthController.java
-│           │   ├── HomeController.java
-│           │   ├── ProductsController.java
-│           │   └── UserController.java
-│           ├── modelo/           # Entidades JPA del dominio
-│           │   ├── Category.java
-│           │   ├── Product.java
-│           │   ├── Role.java
-│           │   └── Users.java
-│           └── util/             # Seguridad y gestión de usuarios
-│               ├── PasswordUtils.java
-│               └── UserUtils.java
+│           ├── controlador/          # Servlets: Home, Products, User, Auth, Admin,
+│           │                         #   ProductAdmin, CheckEmail, Error
+│           ├── filtro/               # SecurityHeadersFilter
+│           ├── modelo/               # Users, Role, Category, Product
+│           └── util/                 # PasswordUtils, UserUtils
 ├── web/
 │   ├── WEB-INF/
-│   │   ├── glassfish-web.xml   # Descriptor de despliegue en GlassFish 8
-│   │   └── views/                # Vistas JSP protegidas contra acceso directo
-│   ├── css/                      # Bootstrap 5 + estilos propios (main.css)
-│   └── img/                      # Recursos gráficos del catálogo
-└── build.xml                   # Automatización de empaquetado (.war) con Apache Ant
+│   │   ├── web.xml                   # Sesión, HTTPS y páginas de error
+│   │   ├── glassfish-web.xml
+│   │   └── views/                    # template.jsp + vistas (y admin/)
+│   ├── css/                          # Bootstrap 5 local + main.css
+│   ├── js/                           # functions.js (validación, Fetch) + Bootstrap
+│   └── img/                          # Imágenes del catálogo
+└── build.xml                         # Empaquetado con Apache Ant
 ```
 
 </details>
 
 ---
 
-## Puesta en Marcha
+## 🚀 Puesta en marcha
 
-> [!IMPORTANT]
-> Asegúrate de tener configurado **JDK 21** como runtime activo en **GlassFish Server 8** antes de registrar los recursos JDBC o desplegar el `.war`.
+**Requisitos:** JDK 21, GlassFish 8, Apache Derby (servidor de red) y NetBeans (o Ant).
 
-### 1. Configuración de Base de Datos
-1. Inicia **GlassFish 8** y registra el pool de conexiones definido en `setup/glassfish-resources.xml`.
-2. Verifica que el nombre JNDI del *DataSource* coincida con el declarado en `src/conf/persistence.xml`.
-3. Ejecuta el script `src/java/data.sql` en tu gestor de base de datos para cargar los roles, usuarios y productos iniciales.
+### 1. Base de datos
+1. Arranca **Derby** en `localhost:1527` y crea la base `tienda_db` con el usuario indicado en `setup/glassfish-resources.xml`.
+2. Registra en GlassFish el recurso de ese fichero (`jdbc/tienda`, pool `connPoolTienda`), por ejemplo con `asadmin add-resources setup/glassfish-resources.xml`.
+3. No hay que ejecutar scripts a mano: `persistence.xml` usa `drop-and-create` y carga `data.sql` en cada despliegue.
 
-### 2. Compilación y Despliegue
-Puedes abrir el proyecto directamente en **Apache NetBeans** (`Clean and Build` → `Run`) o generar el artefacto desde terminal mediante **Apache Ant**:
+> [!WARNING]
+> `drop-and-create` **borra y recrea las tablas en cada despliegue**. Los productos creados desde el panel se pierden al redesplegar. Para conservarlos, cambia la propiedad a `none` en `persistence.xml` (después de la primera carga).
+
+### 2. HTTPS
+GlassFish trae un certificado autofirmado de desarrollo en el puerto `8181`. El navegador avisará de que no es de confianza: acepta la excepción para continuar.
+
+### 3. Compilar y desplegar
+Desde **NetBeans**: `Clean and Build` → `Run`. O con Ant:
 
 ```bash
-ant dist
+ant dist      # genera dist/TiendaMTB.war
 ```
 
-Una vez desplegado en GlassFish, accede a la aplicación en:
+### 4. Acceder
 
 ```text
-http://localhost:8080/TiendaMTB/
+https://localhost:8181/tienda/
 ```
+
+(`http://localhost:8080/tienda/` redirige automáticamente a HTTPS.)
+
+### 👤 Usuarios de prueba
+
+| Rol | Email | Contraseña |
+| :--- | :--- | :--- |
+| Administrador | `admin@tienda.es` | `1234` |
+| Cliente | `usuario@gmail.com` | `1234` |
+
+> Son credenciales de desarrollo. La política de 8 caracteres con letras y números solo se exige al registrar usuarios nuevos.
 
 ---
 
-## Roadmap
+## ⚠️ Limitaciones conocidas
 
-- [ ] **Carrito y Checkout:** Persistencia de cesta en sesión y flujo completo de confirmación de pedido.
-- [ ] **Filtrado Asíncrono:** Carga dinámica de productos por categoría mediante `Fetch API` y respuestas JSON sin recarga de página.
-- [ ] **Entorno Contenedorizado:** Configuración con `Docker` y `docker-compose` (GlassFish 8 + Base de Datos) para despliegue en un único comando.
+- **`SameSite` en la cookie de sesión:** la versión de GlassFish usada no aplica el atributo configurado en `web.xml`. Sin ese atributo ni tokens, la aplicación **no tiene protección frente a CSRF** (ver siguiente punto).
+- **Precio como `float`:** simple, pero impreciso para dinero. Lo correcto sería `BigDecimal`.
+- **CSRF:** la protección con tokens se implementó y se retiró de momento; queda pendiente reincorporarla.
+- **`drop-and-create`:** pensado para desarrollo y entrega reproducible, no para producción.
+- **Certificado autofirmado:** válido para desarrollo; en producción haría falta uno emitido por una CA.
+- **Pool JDBC en el repositorio:** `glassfish-resources.xml` incluye credenciales de desarrollo. En un entorno real irían fuera del código.
+
+---
+
+## 🗺️ Roadmap
+
+- [x] Catálogo y ficha de producto
+- [x] Registro, login y roles
+- [x] Panel de administración con CRUD de productos e imágenes
+- [x] Fetch para comprobar el email
+- [x] HTTPS, cabeceras de seguridad y página de error genérica
+- [ ] **Protección CSRF** con tokens (pendiente de reincorporar)
+- [ ] **Carrito** en sesión
+- [ ] **Pedidos** (`Orders` / `OrderLine`) con comprobación de propietario
+- [ ] Precio con `BigDecimal`
+- [ ] Filtrado del catálogo por categoría con Fetch (JSON)
 
 ---
 
