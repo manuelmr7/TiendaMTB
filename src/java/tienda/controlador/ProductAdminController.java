@@ -120,7 +120,10 @@ public class ProductAdminController extends HttpServlet {
         String stockStr = request.getParameter("stock");
         Long categoryId = parseId(request.getParameter("categoryId"));
 
-        Product current = (id == null) ? null : em.find(Product.class, id);
+        Product current = null;
+        if (id != null) {
+            current = em.find(Product.class, id);
+        }
         if (id != null && current == null) {
             flash(request, "Producto no encontrado.", "danger");
             response.sendRedirect(adminUrl(request));
@@ -163,7 +166,9 @@ public class ProductAdminController extends HttpServlet {
         }
 
         if (error == null) {
-            category = (categoryId == null) ? null : em.find(Category.class, categoryId);
+            if (categoryId != null) {
+                category = em.find(Category.class, categoryId);
+            }
             if (category == null) {
                 error = "Elige una categoría válida.";
             }
@@ -186,7 +191,9 @@ public class ProductAdminController extends HttpServlet {
             form.setPrice(price);
             form.setStock(stock);
             form.setCategory(category);
-            form.setImageFile(current == null ? null : current.getImageFile());
+            if (current != null) {
+                form.setImageFile(current.getImageFile());
+            }
             request.setAttribute("priceText", priceStr);
             request.setAttribute("stockText", stockStr);
             showForm(request, response, form, error);
@@ -203,7 +210,10 @@ public class ProductAdminController extends HttpServlet {
             String oldImage;
             utx.begin();
             Category cat = em.find(Category.class, categoryId);
-            Product p = (id == null) ? new Product() : em.find(Product.class, id);
+            Product p = null;
+            if (id != null) {
+                p = em.find(Product.class, id);
+            }
             if (p == null || cat == null) {
                 throw new IllegalStateException("Producto o categoría no encontrados");
             }

@@ -19,7 +19,10 @@ public class UserUtils {
 
         // getSession(false): no crea una sesión nueva si no existía
         HttpSession session = request.getSession(false);
-        Users sessionUser = (session == null) ? null : (Users) session.getAttribute("user");
+        Users sessionUser = null;
+        if (session != null) {
+            sessionUser = (Users) session.getAttribute("user");
+        }
 
         if (sessionUser == null) {
             throw new Exception("Usuario no Autenticado");
@@ -35,8 +38,8 @@ public class UserUtils {
     }
 
     /**
-     * Autorización: comprueba que el usuario tiene el rol necesario.
-     * Devuelve true o lanza una excepción.
+     * Autorización: comprueba que el usuario tiene el rol necesario. Devuelve
+     * true o lanza una excepción.
      */
     public static boolean autorization(Users user, Role role) throws Exception {
 

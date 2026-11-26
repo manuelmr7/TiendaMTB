@@ -44,13 +44,15 @@ public class AdminController extends HttpServlet {
 
             List<Users> lu = em.createNamedQuery("Users.findAll", Users.class).getResultList();
             request.setAttribute("users", lu);
-            
-            List<Product> lp=em.createNamedQuery("Product.findAll",Product.class).getResultList();
+
+            List<Product> lp = em.createNamedQuery("Product.findAll", Product.class).getResultList();
             request.setAttribute("products", lp);
-            
+
             //Pestaña que se muestra abierta (por defecto mostramos los usuarios primero)
-            String tab = "products".equals(request.getParameter("tab")) ? "products" : "users";
-            request.setAttribute("tab", tab);
+            String tab = "users";
+            if ("products".equals(request.getParameter("tab"))) {
+                tab = "products";
+            }
 
             request.setAttribute("view", "admin");
 

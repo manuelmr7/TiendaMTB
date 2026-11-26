@@ -38,7 +38,11 @@ public class CheckEmailController extends HttpServlet {
             List<Users> lu = em.createNamedQuery("Users.findByEmail", Users.class)
                     .setParameter("email", email.trim())
                     .getResultList();
-            respuesta = lu.isEmpty() ? "Ok" : "Este email ya está en uso";
+            if (lu.isEmpty()) {
+                respuesta = "Ok";
+            } else {
+                respuesta = "Este email ya está en uso";
+            }
         }
 
         response.setContentType("text/plain;charset=UTF-8");
