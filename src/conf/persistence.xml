@@ -4,8 +4,9 @@
         <jta-data-source>jdbc/tienda</jta-data-source>
         <exclude-unlisted-classes>false</exclude-unlisted-classes>
         <properties>
-            <property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/>
-            <property name="jakarta.persistence.sql-load-script-source" value="data.sql"/>
+             <!--<property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/>  ESTO HACE QUE CADA VEZ QUE SE EJECUTE SE BORRE EL CATÁLOGO-->
+             <property name="jakarta.persistence.schema-generation.database.action" value="none"/> 
+            <!-- <property name="jakarta.persistence.sql-load-script-source" value="data.sql"/> ESTO HACE QUE LA BD SE CARGUE CON LO QUE HE DEFINIDO EN EL DATA.SQL-->
         </properties>
     </persistence-unit>
 </persistence>

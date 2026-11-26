@@ -30,10 +30,9 @@ import tienda.util.UserUtils;
 
 /**
  * Gestión de productos (alta, edición y borrado). Solo para administradores.
- *   GET  /admin/products/new       -> formulario de alta
- *   GET  /admin/products/edit?id=  -> formulario de edición
- *   POST /admin/products/save      -> crea o actualiza (con imagen opcional)
- *   POST /admin/products/delete    -> borra
+ * GET /admin/products/new -> formulario de alta GET /admin/products/edit?id= ->
+ * formulario de edición POST /admin/products/save -> crea o actualiza (con
+ * imagen opcional) POST /admin/products/delete -> borra
  */
 @WebServlet(name = "ProductAdminController", urlPatterns = {"/admin/products/*"})
 @MultipartConfig(maxFileSize = 2 * 1024 * 1024, maxRequestSize = 3 * 1024 * 1024)
@@ -50,7 +49,6 @@ public class ProductAdminController extends HttpServlet {
     private static final String UPLOAD_DIR = "products";
 
     // ------------------------------------------------------------------ GET
-
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
@@ -81,7 +79,6 @@ public class ProductAdminController extends HttpServlet {
     }
 
     // ----------------------------------------------------------------- POST
-
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
@@ -103,7 +100,6 @@ public class ProductAdminController extends HttpServlet {
     }
 
     // ----------------------------------------------------- Crear / actualizar
-
     private void save(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
@@ -253,7 +249,6 @@ public class ProductAdminController extends HttpServlet {
     }
 
     // ---------------------------------------------------------------- Borrar
-
     private void delete(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
 
@@ -286,8 +281,9 @@ public class ProductAdminController extends HttpServlet {
     }
 
     // ------------------------------------------------------------ Auxiliares
-
-    /** Autenticación y autorización (con try/catch). */
+    /**
+     * Autenticación y autorización (con try/catch).
+     */
     private boolean isAdmin(HttpServletRequest request) {
         try {
             Users u = UserUtils.autentication(request, em);
@@ -334,7 +330,9 @@ public class ProductAdminController extends HttpServlet {
         rd.forward(request, response);
     }
 
-    /** El mensaje viaja en la sesión porque después hay una redirección. */
+    /**
+     * El mensaje viaja en la sesión porque después hay una redirección.
+     */
     private void flash(HttpServletRequest request, String msg, String style) {
         request.getSession().setAttribute("msg", msg);
         request.getSession().setAttribute("style", style);
@@ -361,8 +359,10 @@ public class ProductAdminController extends HttpServlet {
     }
 
     // -------------------------------------------------------------- Imágenes
-
-    /** Carpeta física donde se guardan las imágenes subidas (dentro de la aplicación desplegada). */
+    /**
+     * Carpeta física donde se guardan las imágenes subidas (dentro de la
+     * aplicación desplegada).
+     */
     private Path uploadDir() throws IOException {
         String real = getServletContext().getRealPath("/img/" + UPLOAD_DIR);
         if (real == null) {
@@ -372,9 +372,9 @@ public class ProductAdminController extends HttpServlet {
     }
 
     /**
-     * Comprueba el tipo real de la imagen mirando sus primeros bytes
-     * (el tipo que declara el navegador se puede falsificar).
-     * Devuelve la extensión o null si no es JPG, PNG o WEBP.
+     * Comprueba el tipo real de la imagen mirando sus primeros bytes (el tipo
+     * que declara el navegador se puede falsificar). Devuelve la extensión o
+     * null si no es JPG, PNG o WEBP.
      */
     private String detectImageExtension(Part part) throws IOException {
         byte[] h = new byte[12];
@@ -395,7 +395,10 @@ public class ProductAdminController extends HttpServlet {
         return null;
     }
 
-    /** Guarda la imagen con un nombre generado por el servidor (nunca el del usuario). */
+    /**
+     * Guarda la imagen con un nombre generado por el servidor (nunca el del
+     * usuario).
+     */
     private String storeImage(Part part, String ext) throws IOException {
         Path dir = uploadDir();
         Files.createDirectories(dir);
@@ -406,7 +409,10 @@ public class ProductAdminController extends HttpServlet {
         return UPLOAD_DIR + "/" + fileName;   // ruta relativa a /img
     }
 
-    /** Borra una imagen subida. Las de data.sql (fuera de /products) no se tocan. */
+    /**
+     * Borra una imagen subida. Las de data.sql (fuera de /products) no se
+     * tocan.
+     */
     private void deleteUploadedImage(String imageFile) {
         if (imageFile == null || !imageFile.startsWith(UPLOAD_DIR + "/")) {
             return;

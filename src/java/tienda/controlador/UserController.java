@@ -125,6 +125,10 @@ public class UserController extends HttpServlet {
                 if (pwd1.length() < 8) {
                     throw new Exception("Clave demasiado corta");
                 }
+                // La clave debe tener al menos una letra y un número
+                if (!pwd1.matches("^(?=.*[A-Za-z])(?=.*\\d).{8,}$")) {
+                    throw new Exception("Clave demasiado débil");
+                }
 
                 String hashPwd = PasswordUtils.hashPassword(pwd1);
                 Users u = new Users(name, email, hashPwd);

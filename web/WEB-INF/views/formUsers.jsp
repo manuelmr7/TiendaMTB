@@ -8,6 +8,7 @@
                 <p class="text-muted mb-4">Regístrate para comprar en TiendaMTB.</p>
 
                 <form id="userRegisterForm" action="${pageContext.request.contextPath}/user/save" method="POST">
+                    <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
 
                     <div class="mb-3">
                         <label for="name" class="form-label">Nombre</label>
@@ -44,4 +45,3 @@
     </div>
 </div>
 
-<script src="${pageContext.request.contextPath}/js/functions.js"></script>

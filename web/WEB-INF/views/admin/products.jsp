@@ -40,6 +40,7 @@
                             <form action="${ctx}/admin/products/delete" method="POST" class="d-inline js-confirm"
                                   data-confirm="¿Eliminar este producto? Esta acción no se puede deshacer.">
                                 <input type="hidden" name="id" value="${p.id}">
+                                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                 <button type="submit" class="btn btn-outline-danger btn-sm">Borrar</button>
                             </form>
                         </td>

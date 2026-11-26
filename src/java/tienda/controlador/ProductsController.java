@@ -53,7 +53,17 @@ public class ProductsController extends HttpServlet {
         String idParam = request.getParameter("id");
 
         if (idParam != null && !idParam.isEmpty()) {
-            Long id = Long.parseLong(idParam);
+            Long id;
+            try
+            {
+                id=Long.parseLong(idParam);
+            }
+            catch(NumberFormatException e)
+            {
+                //El dato no es un número: no se confía en él y se vuelve al catálogo
+                response.sendRedirect(request.getContextPath()+"/products");
+                return;
+            }
             Product product = em.find(Product.class, id);
             
             //El producto no existe: volvemos al catálogo

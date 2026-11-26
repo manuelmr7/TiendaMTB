@@ -1,4 +1,4 @@
-// Chequear userRegisterForm
+// ---------- Validación del formulario de registro ----------
 let userRegisterForm = document.getElementById("userRegisterForm");
 if (userRegisterForm) {
     userRegisterForm.addEventListener("submit", checkUserRegisterForm);
@@ -15,7 +15,8 @@ function checkUserRegisterForm(event) {
     let pwd1 = document.getElementById("pwd1");
     let pwd2 = document.getElementById("pwd2");
     let emailRegEx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
+    // Clave: 8 caracteres o más, con al menos una letra y un número
+    let pwdRegEx = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
 
     if (name.value.trim().length === 0) {
         errorName.textContent = "El nombre es obligatorio, inserta un nombre.";
@@ -42,8 +43,8 @@ function checkUserRegisterForm(event) {
         errorEmail.textContent = "";
     }
 
-    if (pwd1.value.length < 8) {
-        errorPwd1.textContent = "Debes introducir una contraseña de al menos 8 caracteres.";
+    if (!pwdRegEx.test(pwd1.value)) {
+        errorPwd1.textContent = "La contraseña debe tener al menos 8 caracteres, con letras y números.";
         pwd1.setAttribute("class", "form-control error");
         event.preventDefault();
         ok = false;
@@ -69,7 +70,8 @@ function checkUserRegisterForm(event) {
 
     return ok;
 }
-// Confirmación antes de borrar (formularios con class="js-confirm")
+
+// ---------- Confirmación antes de borrar (formularios con class="js-confirm") ----------
 document.querySelectorAll("form.js-confirm").forEach(function (form) {
     form.addEventListener("submit", function (event) {
         if (!confirm(form.dataset.confirm)) {
@@ -105,11 +107,14 @@ async function emailDuplicadoFetch() {
 
         if (response.ok) {   // si el estado HTTP es 200-299
             let respuesta = await response.text();
-            let libre = respuesta.includes("Ok");
-
             let span = document.createElement("span");
-            span.setAttribute("class", libre ? "text-success" : "text-danger");
-            span.textContent = libre ? "Email disponible" : respuesta;
+            if (respuesta.includes("Ok")) {
+                span.setAttribute("class", "text-success");
+                span.textContent = "Email disponible";
+            } else {
+                span.setAttribute("class", "text-danger");
+                span.textContent = respuesta;
+            }
             duplicado.appendChild(span);
         } else {
             console.log("Error al comprobar el email");
