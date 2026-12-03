@@ -7,6 +7,8 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>TiendaMTB</title>
+        <link rel="icon" href="${ctx}/img/favicon.ico" sizes="any">
+        <link rel="icon" type="image/png" href="${ctx}/img/favicon.png">
         <link rel="stylesheet" href="${ctx}/css/bootstrap.min.css">
         <link rel="stylesheet" href="${ctx}/css/main.css">
     </head>
