@@ -42,6 +42,17 @@
         <c:choose>
             <c:when test="${product.stock > 0}">
                 <p class="text-success fw-semibold">En stock (${product.stock} unidades)</p>
+                
+                <%--Añadir al carrito: POST a /cart/add con el id y la cantidad --%>
+                <form action="${ctx}/cart/add" method="POST" class="d-flex gap-2 align-items-center mb-3">
+                    <%--El id va oculto, el usuario no lo escribe--%>
+                    <input type="hidden" name="id" value="${product.id}">
+                    <label for="cantidad" class="form-label mb-0"> Cantidad </label>
+                    <%--min y max solo ayudan al usuario, el servidor vuelve a comprobarlo--%>
+                    <input type="number" id="cantidad" name="cantidad" value="1" min="1" max="${product.stock}"
+                           class="form-control" style="width: 6rem">
+                    <button type="submit" class="btn btn-danger">Añadir al carrito</button>
+                </form>
             </c:when>
             <c:otherwise>
                 <p class="text-danger fw-semibold">Agotado</p>

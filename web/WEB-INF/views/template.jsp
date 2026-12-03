@@ -30,6 +30,17 @@
                             </c:if>
                     </ul>
                     <ul class="navbar-nav align-items-lg-center">
+                        <%--Carrito: visible para todos, con o sin sesión iniciada--%>
+                        <li class="nav-item me-lg-2">
+                            <a class="nav-link" href="${ctx}/cart">
+                                Carrito
+                                <%--Solo se muestra el número si hay algo en el carrito--%>
+                                <c:if test="${!empty sessionScope.cart}">
+                                    <%-- size(): número de productos distintos del Map --%>
+                                    <span class="badge bg-danger">${sessionScope.cart.size()}</span>
+                                </c:if>
+                            </a>
+                        </li>
                         <c:if test="${empty sessionScope.user}">
                             <li class="nav-item"><a class="nav-link" href="${ctx}/auth/login">Entrar</a></li>
                             <li class="nav-item"><a class="btn btn-danger btn-sm ms-lg-2" href="${ctx}/user/new">Registrarse</a></li>
