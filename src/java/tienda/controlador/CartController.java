@@ -14,10 +14,8 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 import tienda.modelo.Product;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -102,7 +100,7 @@ public class CartController extends HttpServlet {
 
         if ("/add".equals(accion)) { //Añadir al carrito
             try {
-                //Los datos llegan como texto; si no son números, salta NumerFormatException
+                //Los datos llegan como texto; si no son números, salta NumberFormatException
                 Long id = Long.parseLong(request.getParameter("id"));
                 int cantidad = Integer.parseInt(request.getParameter("cantidad"));
 
@@ -166,7 +164,7 @@ public class CartController extends HttpServlet {
                 
             }catch(NumberFormatException e)
             {
-                //id numérico o no enviado
+                //id no numérico o no enviado
                 Log.log(Level.WARNING, "Datos no válidos al quitar del carrito");
                 session.setAttribute("msg", "Datos no válidos");
                 session.setAttribute("style", "danger");
